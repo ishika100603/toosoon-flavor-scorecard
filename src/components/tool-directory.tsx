@@ -116,11 +116,6 @@ const VOTING_VIEWS: { name: string; href: string; blurb: string }[] = [
     href: '/flavor-scorecard',
     blurb: 'Every flavor ranked by how real voters rated its captions.',
   },
-  {
-    name: 'Suspicious study voters',
-    href: '/study-voters',
-    blurb: 'Study voters who answer too fast or the same every time, and how much they skew each flavor.',
-  },
 ]
 
 const GLOBAL_VIEWS: { name: string; href: string; blurb: string }[] = [

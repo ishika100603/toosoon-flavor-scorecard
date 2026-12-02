@@ -4,14 +4,14 @@ import { redirect } from 'next/navigation'
 import AppHeader from '@/components/app-header'
 import RateBar from '@/components/scorecard/rate-bar'
 import InfoTip from '@/components/scorecard/info-tip'
-import { audience, confidence, fmtDay, fmtNumber, likesChange, pct, voterRules, type ScorecardRow } from '@/components/scorecard/scorecard-utils'
+import { audience, confidence, fmtDay, fmtNumber, pct, type ScorecardRow } from '@/components/scorecard/scorecard-utils'
 import { pageMetadata } from '@/utils/page-metadata'
 import { createClient } from '@/utils/supabase/server'
 
 export const metadata = pageMetadata('Flavor scorecard')
 
 const MIN_OPTIONS = [0, 50, 200, 1000]
-const SORTS = { rate: '👍 all voters', clean: '👍 without suspicious voters', votes: 'Most votes', recent: 'Newest' } as const
+const SORTS = { rate: '👍 rate', votes: 'Most votes', recent: 'Newest' } as const
 
 // Every flavor ranked by how real voters rated its captions.
 export default async function FlavorScorecardPage({
@@ -22,12 +22,10 @@ export default async function FlavorScorecardPage({
   const params = await searchParams
   const min = MIN_OPTIONS.includes(Number(params.min)) ? Number(params.min) : 200
   const sort = (typeof params.sort === 'string' && params.sort in SORTS ? params.sort : 'rate') as keyof typeof SORTS
-  // Same rules as the Suspicious study voters page, so both pages agree
-  const rules = voterRules(params)
   // Test flavors ("test" in the name) are hidden unless asked for, so a few
   // hundred votes on a test can't top the ranking
   const showTests = params.tests === '1'
-  const ruleQuery = `fast=${rules.fast}&rush=${rules.rush}&same=${rules.same}${showTests ? '&tests=1' : ''}`
+  const ruleQuery = showTests ? 'tests=1' : ''
 
   const supabase = await createClient({ readOnly: true })
   const {
@@ -35,10 +33,10 @@ export default async function FlavorScorecardPage({
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data, error } = await supabase.rpc('flavor_scorecard', { p_fast_ms: rules.fast, p_rush_share: rules.rush, p_same_share: rules.same || 2 })
+  const { data, error } = await supabase.rpc('flavor_scorecard')
   const { data: summaryData } = await supabase.rpc('scorecard_summary')
   const summary = summaryData as { all_votes: number; counted_votes: number; first_vote: string; last_vote: string; spring_votes: number } | null
-  const all = ((data ?? []) as ScorecardRow[]).map((r) => ({ ...r, votes: Number(r.votes), up: Number(r.up), up_rate: r.up_rate == null ? null : Number(r.up_rate), clean_up_rate: r.clean_up_rate == null ? null : Number(r.clean_up_rate) }))
+  const all = ((data ?? []) as ScorecardRow[]).map((r) => ({ ...r, votes: Number(r.votes), up: Number(r.up), up_rate: r.up_rate == null ? null : Number(r.up_rate) }))
   const totalVotes = all.reduce((n, r) => n + r.votes, 0)
   const average = totalVotes ? all.reduce((n, r) => n + r.up, 0) / totalVotes : null
   const isTest = (slug: string) => /(^|[-_\s])test([-_\s]|$)/i.test(slug)
@@ -50,8 +48,6 @@ export default async function FlavorScorecardPage({
         ? b.votes - a.votes
         : sort === 'recent'
           ? (b.last_vote ?? '').localeCompare(a.last_vote ?? '')
-          : sort === 'clean'
-            ? (b.clean_up_rate ?? 0) - (a.clean_up_rate ?? 0) || b.votes - a.votes
           : (b.up_rate ?? 0) - (a.up_rate ?? 0) || b.votes - a.votes
     )
   const hidden = all.filter((r) => r.votes > 0 && (showTests || !isTest(r.slug))).length - rows.length
@@ -69,21 +65,13 @@ export default async function FlavorScorecardPage({
       <div className="w-full px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="text-2xl font-semibold">Flavor scorecard</h1>
-          <Link href={`/study-voters?${ruleQuery}`} className="text-sm text-[rgb(var(--accent-strong))] hover:underline">
-            Who counts as a suspicious voter →
-          </Link>
         </div>
         <p className="mt-1 text-sm text-[rgb(var(--muted))]">
-          Which humor flavors voters like most, with and without suspicious voters. Click a flavor to see its best and worst captions.
+          Which humor flavors voters like most. Click a flavor to see its best and worst captions.
         </p>
         {summary ? (
           <p className="mt-1 text-xs text-[rgb(var(--muted))]">
             {fmtNumber(summary.all_votes)} votes, cast {fmtDay(summary.first_vote)} – {fmtDay(summary.last_vote)}, mostly last spring.
-            &quot;Without suspicious voters&quot; also leaves out {fmtNumber(Number(summary.all_votes) - Number(summary.counted_votes))} too-fast votes.
-            <InfoTip
-              align="left"
-              text="A too-fast vote came less than 1 second after the same person's previous vote: too quick to have read the caption, and often several in the same second, which looks automated."
-            />
           </p>
         ) : null}
 
@@ -101,7 +89,7 @@ export default async function FlavorScorecardPage({
             </span>
             <span className={group}>
               {MIN_OPTIONS.map((m) => (
-                <Link key={m} href={`/flavor-scorecard?min=${m}&sort=${sort}&${ruleQuery}`} className={chip(m === min)}>
+                <Link key={m} href={`/flavor-scorecard?min=${m}&sort=${sort}${ruleQuery ? '&' + ruleQuery : ''}`} className={chip(m === min)}>
                   {m === 0 ? 'Any' : `${m.toLocaleString('en-US')} votes`}
                 </Link>
               ))}
@@ -111,7 +99,7 @@ export default async function FlavorScorecardPage({
             <span className={label}>Sort by</span>
             <span className={group}>
               {(Object.keys(SORTS) as (keyof typeof SORTS)[]).map((s) => (
-                <Link key={s} href={`/flavor-scorecard?min=${min}&sort=${s}&${ruleQuery}`} className={chip(s === sort)}>
+                <Link key={s} href={`/flavor-scorecard?min=${min}&sort=${s}${ruleQuery ? '&' + ruleQuery : ''}`} className={chip(s === sort)}>
                   {SORTS[s]}
                 </Link>
               ))}
@@ -119,7 +107,7 @@ export default async function FlavorScorecardPage({
           </div>
           {testCount > 0 ? (
             <Link
-              href={`/flavor-scorecard?min=${min}&sort=${sort}&fast=${rules.fast}&rush=${rules.rush}&same=${rules.same}${showTests ? '' : '&tests=1'}`}
+              href={`/flavor-scorecard?min=${min}&sort=${sort}${showTests ? '' : '&tests=1'}`}
               className="flex items-center gap-2 text-sm text-[rgb(var(--muted))] hover:text-[rgb(var(--ink))]"
             >
               <span
@@ -141,16 +129,8 @@ export default async function FlavorScorecardPage({
                 <th className="whitespace-nowrap px-4 py-2 font-medium">#</th>
                 <th className="whitespace-nowrap px-4 py-2 font-medium">Flavor</th>
                 <th className="w-48 whitespace-nowrap px-4 py-2 font-medium">
-                  👍 rate, all voters
+                  👍 rate
                   <InfoTip text={`Share of votes on this flavor's captions that were thumbs up. The black tick is the average across all flavors${average != null ? ` (${pct(average)})` : ''}.`} />
-                </th>
-                <th className="whitespace-nowrap px-4 py-2 font-medium">
-                  Without suspicious voters
-                  <InfoTip text="The 👍 rate after leaving out suspicious study voters (too fast, rushing, shared session) and every vote cast less than 1 second after the same person's previous vote. 'Who counts as a suspicious voter' at the top shows them and lets you change the rules." />
-                </th>
-                <th className="whitespace-nowrap px-4 py-2 font-medium">
-                  Change
-                  <InfoTip text="How much the 👍 rate moves without suspicious voters: 35% → 29% shows as −6%." />
                 </th>
                 <th className="whitespace-nowrap px-4 py-2 font-medium">
                   Votes
@@ -175,7 +155,6 @@ export default async function FlavorScorecardPage({
               {rows.map((r, i) => {
                 const c = confidence(r.votes)
                 const a = audience(r)
-                const ch = likesChange(r.up_rate, r.clean_up_rate)
                 return (
                   <tr key={r.flavor_id} className="border-b border-[rgb(var(--gloss)/0.4)] last:border-0 dark:border-[rgb(var(--gloss)/0.1)]">
                     <td className="px-4 py-3 tabular-nums text-[rgb(var(--muted))]">{i + 1}</td>
@@ -190,8 +169,6 @@ export default async function FlavorScorecardPage({
                         <RateBar rate={r.up_rate} average={average} />
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-semibold tabular-nums">{pct(r.clean_up_rate)}</td>
-                    <td className={`whitespace-nowrap px-4 py-3 font-semibold tabular-nums ${ch?.className ?? ''}`}>{ch?.text ?? '–'}</td>
                     <td className="whitespace-nowrap px-4 py-3 tabular-nums">
                       {fmtNumber(r.votes)}
                       <span className="block text-xs text-[rgb(var(--muted))]">{fmtNumber(r.voters)} voters</span>
@@ -214,7 +191,7 @@ export default async function FlavorScorecardPage({
               })}
               {!rows.length && !error ? (
                 <tr>
-                  <td colSpan={10} className="px-4 py-8 text-center text-[rgb(var(--muted))]">
+                  <td colSpan={8} className="px-4 py-8 text-center text-[rgb(var(--muted))]">
                     No flavor has that many votes. Try a lower minimum.
                   </td>
                 </tr>
