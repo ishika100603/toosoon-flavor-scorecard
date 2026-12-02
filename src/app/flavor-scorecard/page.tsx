@@ -24,7 +24,10 @@ export default async function FlavorScorecardPage({
   const sort = (typeof params.sort === 'string' && params.sort in SORTS ? params.sort : 'rate') as keyof typeof SORTS
   // Same rules as the Suspicious study voters page, so both pages agree
   const rules = voterRules(params)
-  const ruleQuery = `fast=${rules.fast}&rush=${rules.rush}&same=${rules.same}`
+  // Test flavors ("test" in the name) are hidden unless asked for, so a few
+  // hundred votes on a test can't top the ranking
+  const showTests = params.tests === '1'
+  const ruleQuery = `fast=${rules.fast}&rush=${rules.rush}&same=${rules.same}${showTests ? '&tests=1' : ''}`
 
   const supabase = await createClient({ readOnly: true })
   const {
@@ -38,8 +41,10 @@ export default async function FlavorScorecardPage({
   const all = ((data ?? []) as ScorecardRow[]).map((r) => ({ ...r, votes: Number(r.votes), up: Number(r.up), up_rate: r.up_rate == null ? null : Number(r.up_rate), clean_up_rate: r.clean_up_rate == null ? null : Number(r.clean_up_rate) }))
   const totalVotes = all.reduce((n, r) => n + r.votes, 0)
   const average = totalVotes ? all.reduce((n, r) => n + r.up, 0) / totalVotes : null
+  const isTest = (slug: string) => /(^|[-_\s])test([-_\s]|$)/i.test(slug)
+  const testCount = all.filter((r) => r.votes > 0 && isTest(r.slug)).length
   const rows = all
-    .filter((r) => r.votes >= min && r.votes > 0)
+    .filter((r) => r.votes >= min && r.votes > 0 && (showTests || !isTest(r.slug)))
     .sort((a, b) =>
       sort === 'votes'
         ? b.votes - a.votes
@@ -49,7 +54,7 @@ export default async function FlavorScorecardPage({
             ? (b.clean_up_rate ?? 0) - (a.clean_up_rate ?? 0) || b.votes - a.votes
           : (b.up_rate ?? 0) - (a.up_rate ?? 0) || b.votes - a.votes
     )
-  const hidden = all.filter((r) => r.votes > 0).length - rows.length
+  const hidden = all.filter((r) => r.votes > 0 && (showTests || !isTest(r.slug))).length - rows.length
   const unvoted = all.filter((r) => r.votes === 0).length
 
   // Options sit inside one outlined group, so the label beside it reads as a label, not a button
@@ -112,6 +117,21 @@ export default async function FlavorScorecardPage({
               ))}
             </span>
           </div>
+          {testCount > 0 ? (
+            <Link
+              href={`/flavor-scorecard?min=${min}&sort=${sort}&fast=${rules.fast}&rush=${rules.rush}&same=${rules.same}${showTests ? '' : '&tests=1'}`}
+              className="flex items-center gap-2 text-sm text-[rgb(var(--muted))] hover:text-[rgb(var(--ink))]"
+            >
+              <span
+                aria-hidden="true"
+                className={`flex h-4 w-4 items-center justify-center rounded border ${showTests ? 'border-[rgb(var(--primary))] bg-[rgb(var(--primary))] text-[rgb(var(--on-primary))]' : 'border-[rgb(var(--muted))]'}`}
+              >
+                {showTests ? '✓' : ''}
+              </span>
+              Show test flavors ({testCount})
+              <InfoTip text="Flavors with 'test' in their name are experiments, like lifecycle-ter-re-lyn-test-lydia. They're hidden by default so a test with a few hundred votes can't top the ranking." align="right" />
+            </Link>
+          ) : null}
         </div>
 
         <div className="mt-4 overflow-x-auto rounded-xl border border-[rgb(var(--gloss)/0.6)] bg-[rgb(var(--panel)/0.6)] dark:border-[rgb(var(--gloss)/0.15)] dark:bg-[rgb(var(--panel)/0.1)]">
@@ -204,6 +224,7 @@ export default async function FlavorScorecardPage({
         </div>
         <p className="mt-2 text-xs text-[rgb(var(--muted))]">
           {rows.length} flavors shown{hidden > 0 ? ` · ${hidden} with fewer votes hidden` : ''}
+          {!showTests && testCount > 0 ? ` · ${testCount} test flavors hidden` : ''}
         </p>
       </div>
     </main>
