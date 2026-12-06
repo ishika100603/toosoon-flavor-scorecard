@@ -152,6 +152,8 @@ export default function AppHeader({ showLogout = true, titleHref }: AppHeaderPro
             </nav>
           ) : null}
 
+          {showLogout ? (
+            <>
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -165,7 +167,10 @@ export default function AppHeader({ showLogout = true, titleHref }: AppHeaderPro
             <Search className="h-4 w-4" />
           </button>
 
-          <div className="flex items-center gap-2">
+            </>
+          ) : null}
+
+          <div className={`flex items-center gap-2 ${showLogout ? '' : 'ml-auto'}`}>
             <div className="relative" ref={settingsRef}>
               <button
                 type="button"
