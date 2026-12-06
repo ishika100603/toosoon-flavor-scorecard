@@ -5,6 +5,7 @@ import AppHeader from '@/components/app-header'
 import RateBar from '@/components/scorecard/rate-bar'
 import InfoTip from '@/components/scorecard/info-tip'
 import { audience, confidence, fmtDay, fmtNumber, pct, type ScorecardRow } from '@/components/scorecard/scorecard-utils'
+import { matchesSearch } from '@/utils/flavor-search'
 import { pageMetadata } from '@/utils/page-metadata'
 import { createClient } from '@/utils/supabase/server'
 
@@ -25,6 +26,7 @@ export default async function FlavorScorecardPage({
   // Test flavors ("test" in the name) are hidden unless asked for, so a few
   // hundred votes on a test can't top the ranking
   const showTests = params.tests === '1'
+  const q = typeof params.q === 'string' ? params.q.trim().slice(0, 80) : ''
   const ruleQuery = showTests ? 'tests=1' : ''
 
   const supabase = await createClient({ readOnly: true })
@@ -41,8 +43,9 @@ export default async function FlavorScorecardPage({
   const average = totalVotes ? all.reduce((n, r) => n + r.up, 0) / totalVotes : null
   const isTest = (slug: string) => /(^|[-_\s])test([-_\s]|$)/i.test(slug)
   const testCount = all.filter((r) => r.votes > 0 && isTest(r.slug)).length
+  // A search looks through every voted flavor, whatever the minimum or test filter
   const rows = all
-    .filter((r) => r.votes >= min && r.votes > 0 && (showTests || !isTest(r.slug)))
+    .filter((r) => r.votes > 0 && (q ? matchesSearch(q, r.slug) : r.votes >= min && (showTests || !isTest(r.slug))))
     .sort((a, b) =>
       sort === 'votes'
         ? b.votes - a.votes
@@ -50,8 +53,8 @@ export default async function FlavorScorecardPage({
           ? (b.last_vote ?? '').localeCompare(a.last_vote ?? '')
           : (b.up_rate ?? 0) - (a.up_rate ?? 0) || b.votes - a.votes
     )
-  const hidden = all.filter((r) => r.votes > 0 && (showTests || !isTest(r.slug))).length - rows.length
-  const unvoted = all.filter((r) => r.votes === 0).length
+  const hidden = q ? 0 : all.filter((r) => r.votes > 0 && (showTests || !isTest(r.slug))).length - rows.length
+  const unvotedMatches = q ? all.filter((r) => r.votes === 0 && matchesSearch(q, r.slug)).map((r) => r.slug) : []
 
   // Options sit inside one outlined group, so the label beside it reads as a label, not a button
   const group = 'inline-flex rounded-lg border border-[rgb(var(--gloss)/0.8)] bg-[rgb(var(--panel)/0.6)] p-0.5 dark:border-[rgb(var(--gloss)/0.2)]'
@@ -62,7 +65,7 @@ export default async function FlavorScorecardPage({
   return (
     <main className="relative flex min-h-screen flex-col">
       <AppHeader />
-      <div className="w-full px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="text-2xl font-semibold">Flavor scorecard</h1>
         </div>
@@ -74,6 +77,11 @@ export default async function FlavorScorecardPage({
             {fmtNumber(summary.all_votes)} votes, cast {fmtDay(summary.first_vote)} – {fmtDay(summary.last_vote)}, mostly last spring.
           </p>
         ) : null}
+        <p className="mt-3 max-w-3xl rounded-lg border border-[rgb(var(--ink)/0.1)] bg-[rgb(var(--panel)/0.6)] px-3 py-2 text-xs leading-relaxed text-[rgb(var(--muted))]">
+          <span className="font-semibold text-[rgb(var(--ink))]">How to read it: </span>
+          <b className="text-[rgb(var(--ink))]">👍 rate</b> is the share of votes that were thumbs up. The black tick on each bar is the average of all flavors, so a bar past the tick is above average.{' '}
+          <b className="text-[rgb(var(--ink))]">Trust</b> says how many votes the rate rests on, and <b className="text-[rgb(var(--ink))]">Audience</b> says whether regular voters agree about the flavor.
+        </p>
 
         {error ? (
           <p className="mt-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
@@ -81,7 +89,37 @@ export default async function FlavorScorecardPage({
           </p>
         ) : null}
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <form action="/flavor-scorecard" method="get" className="mt-6 flex max-w-md items-center gap-2">
+          <input type="hidden" name="min" value={min} />
+          <input type="hidden" name="sort" value={sort} />
+          {showTests ? <input type="hidden" name="tests" value="1" /> : null}
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="Find a flavor, e.g. terrelyn or punny"
+            aria-label="Find a flavor"
+            className="h-9 w-full rounded-lg border border-[rgb(var(--ink)/0.2)] bg-white px-3 text-sm focus:border-[rgb(var(--primary)/0.6)] focus:outline-none dark:bg-[rgb(var(--panel)/0.1)]"
+          />
+          <button type="submit" className="h-9 rounded-lg bg-[rgb(var(--primary))] px-4 text-sm font-medium text-[rgb(var(--on-primary))]">
+            Search
+          </button>
+        </form>
+        {q ? (
+          <p className="mt-2 text-sm">
+            {rows.length} {rows.length === 1 ? 'flavor matches' : 'flavors match'} &ldquo;{q}&rdquo;, searching every flavor with votes, so the minimum-votes and test filters are off.{' '}
+            <Link href={`/flavor-scorecard?min=${min}&sort=${sort}${ruleQuery ? '&' + ruleQuery : ''}`} className="font-medium text-[rgb(var(--accent-strong))] hover:underline">
+              Clear search
+            </Link>
+            {unvotedMatches.length ? (
+              <span className="block text-xs text-[rgb(var(--muted))]">
+                No votes yet, so not ranked: {unvotedMatches.join(', ')}
+              </span>
+            ) : null}
+          </p>
+        ) : null}
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
           <div className="flex items-center">
             <span className={label}>
               Show flavors with at least
@@ -126,17 +164,17 @@ export default async function FlavorScorecardPage({
           <table className="w-full min-w-[1000px] text-left text-sm">
             <thead className="border-b border-[rgb(var(--gloss)/0.6)] text-xs text-[rgb(var(--muted))] dark:border-[rgb(var(--gloss)/0.15)]">
               <tr>
-                <th className="whitespace-nowrap px-4 py-2 font-medium">#</th>
+                <th className="w-12 whitespace-nowrap px-4 py-2 text-right font-medium">#</th>
                 <th className="whitespace-nowrap px-4 py-2 font-medium">Flavor</th>
                 <th className="w-48 whitespace-nowrap px-4 py-2 font-medium">
                   👍 rate
                   <InfoTip text={`Share of votes on this flavor's captions that were thumbs up. The black tick is the average across all flavors${average != null ? ` (${pct(average)})` : ''}.`} />
                 </th>
-                <th className="whitespace-nowrap px-4 py-2 font-medium">
+                <th className="whitespace-nowrap px-4 py-2 text-right font-medium">
                   Votes
                   <InfoTip text="All votes on this flavor's captions, and how many different people cast them. One person can vote on many of a flavor's captions." />
                 </th>
-                <th className="whitespace-nowrap px-4 py-2 font-medium">
+                <th className="whitespace-nowrap px-4 py-2 text-right font-medium">
                   Captions voted
                   <InfoTip text="How many of the captions this flavor wrote got at least one vote. A flavor can write many more captions than people ever vote on." align="right" />
                 </th>
@@ -157,7 +195,7 @@ export default async function FlavorScorecardPage({
                 const a = audience(r)
                 return (
                   <tr key={r.flavor_id} className="border-b border-[rgb(var(--gloss)/0.4)] last:border-0 dark:border-[rgb(var(--gloss)/0.1)]">
-                    <td className="px-4 py-3 tabular-nums text-[rgb(var(--muted))]">{i + 1}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-[rgb(var(--muted))]">{i + 1}</td>
                     <td className="px-4 py-3">
                       <Link href={`/humor-flavor/${r.flavor_id}`} className="font-medium hover:text-[rgb(var(--accent-strong))] hover:underline">
                         {r.slug}
@@ -165,15 +203,15 @@ export default async function FlavorScorecardPage({
                     </td>
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-2">
-                        <span className="w-10 text-right font-semibold tabular-nums">{pct(r.up_rate)}</span>
+                        <span className="w-10 shrink-0 text-right font-semibold tabular-nums">{pct(r.up_rate)}</span>
                         <RateBar rate={r.up_rate} average={average} />
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 tabular-nums">
+                    <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
                       {fmtNumber(r.votes)}
                       <span className="block text-xs text-[rgb(var(--muted))]">{fmtNumber(r.voters)} voters</span>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 tabular-nums">
+                    <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
                       {fmtNumber(r.voted_captions)} <span className="text-[rgb(var(--muted))]">of {fmtNumber(r.caption_count)}</span>
                     </td>
                     <td className="px-4 py-3 text-xs">
@@ -192,7 +230,7 @@ export default async function FlavorScorecardPage({
               {!rows.length && !error ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-[rgb(var(--muted))]">
-                    No flavor has that many votes. Try a lower minimum.
+                    {q ? `No voted flavor matches “${q}”. Try fewer words.` : 'No flavor has that many votes. Try a lower minimum.'}
                   </td>
                 </tr>
               ) : null}
@@ -201,7 +239,7 @@ export default async function FlavorScorecardPage({
         </div>
         <p className="mt-2 text-xs text-[rgb(var(--muted))]">
           {rows.length} flavors shown{hidden > 0 ? ` · ${hidden} with fewer votes hidden` : ''}
-          {!showTests && testCount > 0 ? ` · ${testCount} test flavors hidden` : ''}
+          {!q && !showTests && testCount > 0 ? ` · ${testCount} test ${testCount === 1 ? 'flavor' : 'flavors'} hidden` : ''}
         </p>
       </div>
     </main>

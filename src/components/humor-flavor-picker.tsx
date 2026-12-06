@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 
 import { saveFlavorFavorite } from '@/app/humor-flavor/[humorFlavorId]/actions'
+import { matchesSearch } from '@/utils/flavor-search'
 
 export type HumorFlavor = {
   id: number
@@ -77,7 +78,6 @@ export default function HumorFlavorPicker({
           kind?: unknown
           onlyFavorites?: unknown
         }
-        if (typeof saved.query === 'string') setQuery(saved.query)
         if (isSortKey(saved.sort)) setSort(saved.sort)
         if (isKindFilter(saved.kind)) setKind(saved.kind)
         if (typeof saved.onlyFavorites === 'boolean')
@@ -93,12 +93,12 @@ export default function HumorFlavorPicker({
     try {
       window.localStorage.setItem(
         PICKER_STATE_KEY,
-        JSON.stringify({ query, sort, kind, onlyFavorites })
+        JSON.stringify({ sort, kind, onlyFavorites })
       )
     } catch {
       // Best-effort only.
     }
-  }, [pickerStateLoaded, query, sort, kind, onlyFavorites])
+  }, [pickerStateLoaded, sort, kind, onlyFavorites])
 
   // Hearts live in local state so toggles reflect instantly; seeded from the
   // server-fetched per-user favorites.
@@ -132,16 +132,9 @@ export default function HumorFlavorPicker({
   const normalizedQuery = query.trim().toLowerCase()
   const filteredFlavors = useMemo(() => {
     let matching = normalizedQuery
-      ? flavors.filter((flavor) => {
-          const slug = flavor.slug.toLowerCase()
-          const description = flavor.description?.toLowerCase() ?? ''
-          const direction = flavor.direction ?? ''
-          return (
-            slug.includes(normalizedQuery) ||
-            description.includes(normalizedQuery) ||
-            direction.includes(normalizedQuery)
-          )
-        })
+      ? flavors.filter((flavor) =>
+          matchesSearch(normalizedQuery, flavor.slug, flavor.description, flavor.direction)
+        )
       : [...flavors]
 
     if (kind !== 'all') {
@@ -204,7 +197,7 @@ export default function HumorFlavorPicker({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search by name or description"
+                placeholder="Search flavors, e.g. lifecycle test"
                 className="w-full rounded-md border border-[rgb(var(--ink)/0.2)] bg-white px-2.5 py-1.5 text-[13px] text-[rgb(var(--ink))] placeholder:text-[rgb(var(--muted))] focus:border-[rgb(var(--primary)/0.6)] focus:outline-none focus:ring-1 focus:ring-[rgb(var(--primary)/0.35)] dark:border-[rgb(var(--gloss)/0.2)] dark:bg-[rgb(var(--panel)/0.1)] dark:text-[rgb(var(--ink)/0.95)] dark:placeholder:text-[rgb(var(--ink)/0.6)]"
               />
               {query ? (
@@ -333,7 +326,20 @@ export default function HumorFlavorPicker({
             </div>
           ) : (
             <p className="text-sm text-[rgb(var(--muted))]">
-              No flavors match that search yet.
+              No flavors match
+              {query ? <> &ldquo;{query}&rdquo;</> : null}
+              {kind !== 'all' || onlyFavorites ? ' with these filters' : ''}.{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('')
+                  setKind('all')
+                  setOnlyFavorites(false)
+                }}
+                className="font-medium text-[rgb(var(--accent-strong))] hover:underline"
+              >
+                Clear search and filters
+              </button>
             </p>
           )}
 

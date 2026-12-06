@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 
+import { clearLoginStamp } from '@/utils/login-stamp'
 import { createClient } from '@/utils/supabase/server'
 
 export async function POST(request: Request) {
@@ -18,5 +19,5 @@ export async function POST(request: Request) {
     )
   }
 
-  return NextResponse.redirect(`${origin}/login`, 303)
+  return clearLoginStamp(NextResponse.redirect(`${origin}/login?message=${encodeURIComponent('You are signed out.')}`, 303))
 }

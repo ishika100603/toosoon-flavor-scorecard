@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 
+import { stampLogin } from '@/utils/login-stamp'
 import { createClient } from '@/utils/supabase/server'
 
 // Email + password sign-in for a personal Supabase copy of the course data, where
@@ -22,7 +23,15 @@ export async function POST(request: Request) {
 
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-  if (error || !data.user) return back(error?.message ?? 'Unable to sign in.')
+  if (error || !data.user) {
+    // Say what went wrong in plain words; a sleeping database looks like a network error
+    const msg = error?.message ?? ''
+    if (/invalid login credentials/i.test(msg)) return back("That email and password don't match. Check for typos and try again.")
+    if (/email not confirmed/i.test(msg)) return back('This account has not been confirmed yet. Ask the project owner to confirm it.')
+    if (!msg || /fetch|network|timeout|503|502|ECONN/i.test(msg))
+      return back('The database is waking up or unreachable. Wait a minute and try again.')
+    return back(msg)
+  }
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -32,8 +41,8 @@ export async function POST(request: Request) {
 
   if (profile?.is_superadmin !== true && profile?.is_matrix_admin !== true) {
     await supabase.auth.signOut({ scope: 'local' })
-    return back('Signed in, but this profile is not a matrix admin yet. Set is_matrix_admin = true and try again.')
+    return back("Signed in, but this account doesn't have access to the Flavor Scorecard yet. Ask the project owner to add you.")
   }
 
-  return NextResponse.redirect(new URL('/', url.origin), 303)
+  return stampLogin(NextResponse.redirect(new URL('/', url.origin), 303), url.protocol === 'https:')
 }

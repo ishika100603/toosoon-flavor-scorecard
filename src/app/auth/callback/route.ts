@@ -1,3 +1,4 @@
+import { stampLogin } from '@/utils/login-stamp'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
 import type { ProfileAdminFlag } from '@/types/profile'
@@ -104,7 +105,7 @@ export async function GET(request: NextRequest) {
     }
 
     console.log('Successfully authenticated admin:', user.id)
-    return NextResponse.redirect(new URL('/', origin), 303)
+    return stampLogin(NextResponse.redirect(new URL('/', origin), 303), new URL(origin).protocol === 'https:')
   } catch (error) {
     console.error('Unexpected error in auth callback:', error)
     await supabase.auth.signOut({ scope: 'local' })

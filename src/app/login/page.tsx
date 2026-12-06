@@ -34,11 +34,11 @@ export default async function LoginPage({
               </p>
               <h1 className="text-3xl font-semibold sm:text-4xl">
                 <span className="bg-[linear-gradient(120deg,rgb(var(--headline-accent-strong)),rgb(var(--headline-accent)),rgb(var(--headline-syrup)))] bg-clip-text text-transparent drop-shadow-[0_6px_22px_rgb(var(--headline-accent-strong)/0.35)]">
-                  Welcome back
+                  Sign in
                 </span>
               </h1>
               <p className="text-sm text-[rgb(var(--muted))] sm:text-base">
-                {emailOnly ? 'Sign in with your email and password to see the Flavor Scorecard.' : 'Sign in with Google to test humor flavors.'}
+                {emailOnly ? 'The Matrix is where the team builds humor flavors and sees how voters rated them. Sign in with your email and password.' : 'Sign in with Google to test humor flavors.'}
               </p>
               {displayMessage ? (
                 <p className="rounded-2xl border border-[rgb(var(--primary)/0.35)] bg-[rgb(var(--primary)/0.12)] px-4 py-3 text-sm font-semibold text-[rgb(var(--accent-strong))] shadow-[0_12px_30px_-24px_rgb(var(--primary-deep)/0.6)] dark:border-[rgb(var(--primary)/0.3)] dark:bg-[rgb(var(--primary)/0.1)]">
@@ -73,18 +73,23 @@ export default async function LoginPage({
                     Course test account
                   </p>
                 )}
+                <label htmlFor="login-email" className="block text-sm font-medium">Email</label>
                 <input
+                  id="login-email"
                   name="email"
                   type="email"
+                  autoComplete="email"
                   required
-                  placeholder="Email"
+                  placeholder="you@columbia.edu"
                   className="w-full rounded-2xl border border-[rgb(var(--gloss)/0.6)] bg-[rgb(var(--panel)/0.9)] px-4 py-3 text-sm"
                 />
+                <label htmlFor="login-password" className="block pt-1 text-sm font-medium">Password</label>
                 <input
+                  id="login-password"
                   name="password"
                   type="password"
+                  autoComplete="current-password"
                   required
-                  placeholder="Password"
                   className="w-full rounded-2xl border border-[rgb(var(--gloss)/0.6)] bg-[rgb(var(--panel)/0.9)] px-4 py-3 text-sm"
                 />
                 <button

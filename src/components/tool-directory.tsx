@@ -5,7 +5,7 @@ import type { HumorFlavor } from './humor-flavor-picker'
 // The per-flavor tool menu shown next to the flavor picker: select a flavor
 // on the left, pick a tool here. Entries are live links once a flavor is
 // selected; the off-direction group is greyed out. Global (non-flavor) views
-// live in GlobalViewsMenu, rendered in the page's side menu.
+// sit under "More tools" at the bottom of the panel.
 
 type ToolEntry = {
   name: string
@@ -109,15 +109,6 @@ const DEPRECATED_TOOLS: { name: string; path: string }[] = [
   { name: 'The Chiltrix', path: 'chiltrix' },
 ]
 
-// How real voters rated the flavors (the Flavor Scorecard project)
-const VOTING_VIEWS: { name: string; href: string; blurb: string }[] = [
-  {
-    name: 'Flavor scorecard',
-    href: '/flavor-scorecard',
-    blurb: 'Every flavor ranked by how real voters rated its captions.',
-  },
-]
-
 const GLOBAL_VIEWS: { name: string; href: string; blurb: string }[] = [
   {
     name: 'Run archive',
@@ -159,7 +150,7 @@ function ToolGroup({
 }) {
   return (
     <div className={muted ? 'opacity-50' : undefined}>
-      <h3 className="mb-2 text-xs font-semibold text-[rgb(var(--muted))]">
+      <h3 className="mb-2 text-[13px] font-semibold text-[rgb(var(--muted))]">
         {title}
         {muted ? " — not this flavor's kind" : ''}
       </h3>
@@ -180,13 +171,33 @@ function ToolGroup({
                 {tool.name}
               </span>
             )}
-            <span className="text-[11px] text-[rgb(var(--muted))]">
+            <span className="text-xs text-[rgb(var(--muted))]">
               {tool.blurb}
             </span>
           </li>
         ))}
       </ul>
     </div>
+  )
+}
+
+function MoreTools() {
+  return (
+    <details className="group rounded-lg border border-[rgb(var(--ink)/0.1)] px-3 py-2">
+      <summary className="cursor-pointer text-[13px] font-medium text-[rgb(var(--ink))]">
+        More tools (no flavor needed)
+      </summary>
+      <ul className="mt-2 space-y-2">
+        {[...CONTEXT_TOOLS, ...GLOBAL_VIEWS.filter((v) => !CONTEXT_TOOLS.some((c) => c.href === v.href))].map((tool) => (
+          <li key={tool.href} className="flex flex-col">
+            <Link href={tool.href} target="_blank" rel="noreferrer" className="text-[13px] font-medium text-[rgb(var(--accent-strong))] hover:underline">
+              {tool.name}
+            </Link>
+            <span className="text-xs text-[rgb(var(--muted))]">{tool.blurb}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
 
@@ -198,143 +209,67 @@ export default function ToolDirectory({
   const flavorId = selected?.id ?? null
   const isTextFirst = selected?.direction === 'text-first'
 
-  const forwardGroup = (
-    <ToolGroup
-      title="Image-First (image → caption)"
-      tools={FORWARD_TOOLS}
-      flavorId={flavorId}
-      muted={Boolean(selected) && isTextFirst}
-    />
-  )
-  const reverseGroup = (
-    <ToolGroup
-      title="Text-First (context → image)"
-      tools={REVERSE_TOOLS}
-      flavorId={flavorId}
-      muted={Boolean(selected) && !isTextFirst}
-    />
-  )
+  // Before a flavor is picked there is nothing to open, so only say what to do
+  if (!selected) {
+    return (
+      <div className="space-y-4">
+        <h2 className="text-base font-semibold">Tools</h2>
+        <div className="rounded-lg border border-dashed border-[rgb(var(--ink)/0.2)] p-4 text-sm text-[rgb(var(--muted))]">
+          Pick a flavor on the left to see the tools you can run with it.
+        </div>
+        <MoreTools />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-base font-semibold">Pick a tool</h2>
-        {selected ? (
-          <p className="mt-0.5 flex min-w-0 items-baseline gap-1 text-xs text-[rgb(var(--muted))]">
-            <span className="min-w-0 truncate" title={selected.slug}>
-              For <span className="font-semibold">{selected.slug}</span>
-            </span>
-            <span aria-hidden>·</span>
+        <h2 className="text-base font-semibold">Tools for this flavor</h2>
+        <p className="mt-0.5 flex min-w-0 items-baseline gap-1 text-xs text-[rgb(var(--muted))]">
+          <span className="min-w-0 truncate font-semibold text-[rgb(var(--ink))]" title={selected.slug}>
+            {selected.slug}
+          </span>
+          <span aria-hidden>·</span>
+          <Link
+            href={`/humor-flavor/${selected.id}`}
+            target="_blank"
+            rel="noreferrer"
+            className="shrink-0 font-medium text-[rgb(var(--accent-strong))] hover:underline"
+          >
+            open flavor page →
+          </Link>
+        </p>
+      </div>
+      <ToolGroup
+        title={isTextFirst ? 'Text-first (context → image)' : 'Image-first (image → caption)'}
+        tools={isTextFirst ? REVERSE_TOOLS : FORWARD_TOOLS}
+        flavorId={flavorId}
+        muted={false}
+      />
+      <ToolGroup
+        title="Moment-first (moment → points of view → jokes)"
+        tools={MOMENT_TOOLS}
+        flavorId={flavorId}
+        muted={false}
+      />
+      <details className="rounded-lg border border-[rgb(var(--ink)/0.1)] px-3 py-2">
+        <summary className="cursor-pointer text-[13px] font-medium text-[rgb(var(--ink))]">Older tools</summary>
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+          {DEPRECATED_TOOLS.map((tool) => (
             <Link
-              href={`/humor-flavor/${selected.id}`}
+              key={tool.path}
+              href={`/humor-flavor/${flavorId}/${tool.path}`}
               target="_blank"
               rel="noreferrer"
-              className="shrink-0 font-medium text-[rgb(var(--accent-strong))] hover:underline"
+              className="text-[13px] font-medium text-[rgb(var(--accent-strong))] hover:underline"
             >
-              open flavor page →
+              {tool.name}
             </Link>
-          </p>
-        ) : (
-          <p className="mt-0.5 truncate text-xs text-[rgb(var(--muted))]">
-            Select a flavor on the left to make these links live.
-          </p>
-        )}
-      </div>
-
-      <div className="space-y-8 pb-2">
-        {forwardGroup}
-        {reverseGroup}
-        <ToolGroup
-          title="Moment-First (moment → points of view → jokes)"
-          tools={MOMENT_TOOLS}
-          flavorId={flavorId}
-          muted={false}
-        />
-
-        <div>
-          <h3 className="mb-2 text-xs font-semibold text-[rgb(var(--muted))]">
-            Campus Context (Sidechat posts → events) — needs no flavor
-          </h3>
-          <ul className="space-y-1.5">
-            {CONTEXT_TOOLS.map((tool) => (
-              <li key={tool.href} className="flex flex-col">
-                <Link
-                  href={tool.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[13px] font-medium text-[rgb(var(--accent-strong))] hover:underline"
-                >
-                  {tool.name}
-                </Link>
-                <span className="text-[11px] text-[rgb(var(--muted))]">{tool.blurb}</span>
-              </li>
-            ))}
-          </ul>
+          ))}
         </div>
-
-        <div className="opacity-60">
-          <h3 className="mb-1.5 text-xs font-semibold text-[rgb(var(--muted))]">
-            Probably deprecated
-          </h3>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {DEPRECATED_TOOLS.map((tool) =>
-              flavorId ? (
-                <Link
-                  key={tool.path}
-                  href={`/humor-flavor/${flavorId}/${tool.path}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[12px] font-medium text-[rgb(var(--accent-strong))] hover:underline"
-                >
-                  {tool.name}
-                </Link>
-              ) : (
-                <span
-                  key={tool.path}
-                  className="text-[12px] font-medium text-[rgb(var(--ink))]"
-                >
-                  {tool.name}
-                </span>
-              )
-            )}
-          </div>
-        </div>
-      </div>
+      </details>
+      <MoreTools />
     </div>
-  )
-}
-
-export function GlobalViewsMenu() {
-  return (
-    <nav className="space-y-1">
-      <h3 className="mb-2 text-xs font-semibold text-[rgb(var(--muted))]">
-        Other tools
-      </h3>
-      {GLOBAL_VIEWS.map((view) => (
-        <Link
-          key={view.href}
-          href={view.href}
-          target="_blank"
-          rel="noreferrer"
-          title={view.blurb}
-          className="block rounded-md px-1.5 py-1 text-[13px] text-[rgb(var(--ink))] transition hover:bg-[rgb(var(--panel)/0.8)] hover:text-[rgb(var(--accent-strong))] dark:hover:bg-[rgb(var(--panel)/0.15)]"
-        >
-          {view.name}
-        </Link>
-      ))}
-      <h3 className="mb-2 mt-5 text-xs font-semibold text-[rgb(var(--muted))]">
-        Voting results
-      </h3>
-      {VOTING_VIEWS.map((view) => (
-        <Link
-          key={view.href}
-          href={view.href}
-          title={view.blurb}
-          className="block rounded-md px-1.5 py-1 text-[13px] font-medium text-[rgb(var(--ink))] transition hover:bg-[rgb(var(--panel)/0.8)] hover:text-[rgb(var(--accent-strong))] dark:hover:bg-[rgb(var(--panel)/0.15)]"
-        >
-          {view.name}
-        </Link>
-      ))}
-    </nav>
   )
 }
