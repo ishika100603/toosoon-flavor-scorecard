@@ -155,12 +155,13 @@ function ToolGroup({
   return (
     <div className={muted ? 'opacity-50' : undefined}>
       <h3 className="mb-2 flex items-center text-[13px] font-semibold text-[rgb(var(--muted))]">
+        <InfoTip before text={`${hint ?? ''}${muted ? " Not this flavor's kind." : ''}`.trim() || title} align="left" />
         {title}
-        {hint || muted ? <InfoTip text={`${hint ?? ''}${muted ? " Not this flavor's kind." : ''}`.trim()} align="left" /> : null}
       </h3>
       <ul className="space-y-1.5">
         {tools.map((tool) => (
           <li key={`${tool.path}-${tool.name}`} className="flex items-center">
+            <InfoTip before text={tool.blurb} label={tool.name} align="left" />
             {flavorId ? (
               <Link
                 href={`/humor-flavor/${flavorId}/${tool.path}`}
@@ -175,7 +176,6 @@ function ToolGroup({
                 {tool.name}
               </span>
             )}
-            <InfoTip text={tool.blurb} label={tool.name} align="left" />
           </li>
         ))}
       </ul>
@@ -214,8 +214,8 @@ export default function ToolDirectory({
     <div className="space-y-5">
       <div>
         <h2 className="flex items-center text-base font-semibold">
+          <InfoTip before align="left" text={selected ? "Each link opens that tool for this flavor in a new tab." : "Select a flavor on the left to make these links live."} />
           Pick a tool
-          {selected ? null : <InfoTip text="Select a flavor on the left to make these links live." align="left" />}
         </h2>
         {selected ? (
           <p className="mt-0.5 flex min-w-0 items-baseline gap-1 text-xs text-[rgb(var(--muted))]">
@@ -248,12 +248,13 @@ export default function ToolDirectory({
 
         <div>
           <h3 className="mb-2 flex items-center text-[13px] font-semibold text-[rgb(var(--muted))]">
+            <InfoTip before text="Sidechat posts → events. Needs no flavor." align="left" />
             Campus Context
-            <InfoTip text="Sidechat posts → events. Needs no flavor." align="left" />
           </h3>
           <ul className="space-y-1.5">
             {CONTEXT_TOOLS.map((tool) => (
               <li key={tool.href} className="flex items-center">
+                <InfoTip before text={tool.blurb} label={tool.name} align="left" />
                 <Link
                   href={tool.href}
                   target="_blank"
@@ -262,7 +263,6 @@ export default function ToolDirectory({
                 >
                   {tool.name}
                 </Link>
-                <InfoTip text={tool.blurb} label={tool.name} align="left" />
               </li>
             ))}
           </ul>
@@ -270,12 +270,13 @@ export default function ToolDirectory({
 
         <div>
           <h3 className="mb-2 flex items-center text-[13px] font-semibold text-[rgb(var(--muted))]">
+            <InfoTip before text="These need no flavor." align="left" />
             Other tools
-            <InfoTip text="These need no flavor." align="left" />
           </h3>
           <ul className="space-y-1.5">
             {GLOBAL_VIEWS.filter((v) => !CONTEXT_TOOLS.some((c) => c.href === v.href)).map((tool) => (
               <li key={tool.href} className="flex items-center">
+                <InfoTip before text={tool.blurb} label={tool.name} align="left" />
                 <Link
                   href={tool.href}
                   target="_blank"
@@ -284,17 +285,17 @@ export default function ToolDirectory({
                 >
                   {tool.name}
                 </Link>
-                <InfoTip text={tool.blurb} label={tool.name} align="left" />
               </li>
             ))}
           </ul>
         </div>
 
         <div className="opacity-60">
-          <h3 className="mb-1.5 text-[13px] font-semibold text-[rgb(var(--muted))]">
+          <h3 className="mb-1.5 flex items-center text-[13px] font-semibold text-[rgb(var(--muted))]">
+            <InfoTip before text="Older tools that may no longer work." align="left" />
             Probably deprecated
           </h3>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-6">
             {DEPRECATED_TOOLS.map((tool) =>
               flavorId ? (
                 <Link

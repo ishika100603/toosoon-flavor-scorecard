@@ -1,10 +1,11 @@
 // A small "i" that explains a term on hover, keyboard focus or tap.
 // Pure CSS, so it works in server components.
 // align: where the box opens. 'right' keeps it on screen for columns near the right edge.
-export default function InfoTip({ text, label = 'What this means', align = 'center' }: { text: string; label?: string; align?: 'center' | 'right' | 'left' }) {
+// before: the i sits in front of its text (spacing on its right) instead of after it
+export default function InfoTip({ text, label = 'What this means', align = 'center', before = false }: { text: string; label?: string; align?: 'center' | 'right' | 'left'; before?: boolean }) {
   const place = align === 'right' ? 'right-0' : align === 'left' ? 'left-0' : 'left-1/2 -translate-x-1/2'
   return (
-    <span className="group relative ml-1 inline-flex align-middle">
+    <span className={`group relative inline-flex shrink-0 align-middle ${before ? 'mr-2' : 'ml-1'}`}>
       <button
         type="button"
         aria-label={`${label}: ${text}`}
