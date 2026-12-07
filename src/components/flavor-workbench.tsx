@@ -19,7 +19,7 @@ export default function FlavorWorkbench({
     // minmax(0, Nfr) pins the column widths: without the 0 minimum, a long
     // unbreakable slug would widen its column on every selection.
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <section className="min-w-0">
+      <section className="min-w-0 rounded-2xl border border-[rgb(var(--ink)/0.12)] bg-[rgb(var(--panel)/0.55)] p-5 shadow-sm dark:bg-[rgb(var(--panel)/0.08)]">
         <HumorFlavorPicker
           flavors={flavors}
           selectedId={selected?.id ?? null}
@@ -28,7 +28,7 @@ export default function FlavorWorkbench({
           }
         />
       </section>
-      <section className="min-w-0">
+      <section className="min-w-0 rounded-2xl border border-[rgb(var(--ink)/0.12)] bg-[rgb(var(--panel)/0.55)] p-5 shadow-sm dark:bg-[rgb(var(--panel)/0.08)]">
         <ToolDirectory selected={selected} />
       </section>
     </div>

@@ -277,3 +277,10 @@
 
 /* Same font for every control too */
 button, input, select, textarea { font-family: inherit; }
+
+/* Flavor list: scrollbar on the left, on the page colour (no white track) */
+.flavor-scroll { direction: rtl; scrollbar-color: rgb(var(--muted) / 0.45) transparent; scrollbar-width: thin; }
+.flavor-scroll > * { direction: ltr; }
+.flavor-scroll::-webkit-scrollbar { width: 8px; }
+.flavor-scroll::-webkit-scrollbar-track { background: transparent; }
+.flavor-scroll::-webkit-scrollbar-thumb { background: rgb(var(--muted) / 0.45); border-radius: 999px; }

@@ -256,7 +256,8 @@ export default function HumorFlavorPicker({
           </div>
 
           {filteredFlavors.length ? (
-            <div className="max-h-[560px] space-y-2 overflow-y-auto pr-1 sm:grid sm:grid-cols-2 sm:gap-2 sm:space-y-0">
+            <div className="flavor-scroll max-h-[560px] overflow-y-auto pl-2">
+            <div className="space-y-2 sm:grid sm:grid-cols-2 sm:gap-2 sm:space-y-0">
               {filteredFlavors.map((flavor) => {
                 const isSelected = flavor.id === selectedId
                 const cardClasses = isSelected
@@ -327,6 +328,7 @@ export default function HumorFlavorPicker({
                   </div>
                 )
               })}
+            </div>
             </div>
           ) : (
             <p className="text-sm text-[rgb(var(--muted))]">
