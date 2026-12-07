@@ -14,6 +14,8 @@ import { matchesSearch } from '@/utils/flavor-search'
 type AppHeaderProps = {
   showLogout?: boolean
   titleHref?: string | null
+  // The page body's width and side padding, so the header's text lines up with the page's
+  align?: string
 }
 
 const siteTitle = process.env.NEXT_PUBLIC_SITE_TITLE ?? 'The Matrix'
@@ -41,7 +43,7 @@ const PAGES = [
 type FlavorHit = { id: number; slug: string; description: string | null }
 type Result = { key: string; label: string; hint: string; href: string; group: string }
 
-export default function AppHeader({ showLogout = true, titleHref }: AppHeaderProps) {
+export default function AppHeader({ showLogout = true, titleHref, align = 'px-6' }: AppHeaderProps) {
   const router = useRouter()
   const pathname = usePathname()
   const resolvedTitleHref = titleHref === undefined ? '/' : titleHref
@@ -133,7 +135,7 @@ export default function AppHeader({ showLogout = true, titleHref }: AppHeaderPro
   return (
     <div className="relative">
       <header className="sticky top-0 z-30 w-full border-b border-[rgb(var(--ink)/0.08)] bg-[rgb(var(--panel)/0.85)] backdrop-blur">
-        <div className="mx-auto flex h-12 w-full max-w-7xl items-center gap-6 px-4 sm:px-6">
+        <div className={`flex h-12 w-full items-center gap-6 ${align}`}>
           {resolvedTitleHref ? (
             <Link href={resolvedTitleHref} className="text-sm font-semibold text-[rgb(var(--on-panel))] hover:text-[rgb(var(--accent-strong))]">
               {siteTitle}

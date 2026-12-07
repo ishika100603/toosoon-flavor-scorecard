@@ -56,7 +56,7 @@ export default async function HomePage() {
 
   return (
     <main className="relative flex min-h-screen flex-col">
-      <AppHeader titleHref={null} showLogout />
+      <AppHeader align="mx-auto max-w-7xl px-4 sm:px-6" titleHref={null} showLogout />
 
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         <h1 className="flex items-center text-2xl font-semibold">

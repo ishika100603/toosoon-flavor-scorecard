@@ -84,7 +84,7 @@ export default async function GlobalRunsPage() {
 
   return (
     <main className="relative flex min-h-screen flex-col">
-      <AppHeader />
+      <AppHeader align="px-4" />
       <div className="flex w-full flex-1 flex-col px-4 py-5">
         <div className="max-w-3xl space-y-1.5">
           <h1 className="text-xl font-semibold text-[rgb(var(--headline-accent-strong))]">

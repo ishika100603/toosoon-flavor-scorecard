@@ -24,7 +24,7 @@ export default async function FindMemePage() {
 
   return (
     <main className="relative flex min-h-screen flex-col">
-      <AppHeader showLogout={Boolean(user)} />
+      <AppHeader align="mx-auto max-w-5xl px-4" showLogout={Boolean(user)} />
       <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-5">
         <FindMeme contexts={contexts} />
       </div>

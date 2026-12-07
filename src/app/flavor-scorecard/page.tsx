@@ -64,7 +64,7 @@ export default async function FlavorScorecardPage({
 
   return (
     <main className="relative flex min-h-screen flex-col">
-      <AppHeader />
+      <AppHeader align="mx-auto max-w-7xl px-4 sm:px-6" />
       <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="flex items-center text-2xl font-semibold">

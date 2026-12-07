@@ -312,7 +312,7 @@ export default async function HumorFlavorPage({
 
   return (
     <main className="relative flex min-h-screen flex-col">
-      <AppHeader />
+      <AppHeader align="mx-auto max-w-5xl px-6" />
 
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start px-6 py-8">
         <div className="flex w-full flex-col gap-4">
