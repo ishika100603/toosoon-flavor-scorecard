@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+import InfoTip from '@/components/scorecard/info-tip'
+
 import type { HumorFlavor } from './humor-flavor-picker'
 
 // The per-flavor tool menu shown next to the flavor picker: select a flavor
@@ -139,24 +141,26 @@ const GLOBAL_VIEWS: { name: string; href: string; blurb: string }[] = [
 
 function ToolGroup({
   title,
+  hint,
   tools,
   flavorId,
   muted,
 }: {
   title: string
+  hint?: string
   tools: ToolEntry[]
   flavorId: number | null
   muted: boolean
 }) {
   return (
     <div className={muted ? 'opacity-50' : undefined}>
-      <h3 className="mb-2 text-[13px] font-semibold text-[rgb(var(--muted))]">
+      <h3 className="mb-2 flex items-center text-[13px] font-semibold text-[rgb(var(--muted))]">
         {title}
-        {muted ? " — not this flavor's kind" : ''}
+        {hint || muted ? <InfoTip text={`${hint ?? ''}${muted ? " Not this flavor's kind." : ''}`.trim()} align="left" /> : null}
       </h3>
       <ul className="space-y-1.5">
         {tools.map((tool) => (
-          <li key={`${tool.path}-${tool.name}`} className="flex flex-col">
+          <li key={`${tool.path}-${tool.name}`} className="flex items-center">
             {flavorId ? (
               <Link
                 href={`/humor-flavor/${flavorId}/${tool.path}`}
@@ -171,9 +175,7 @@ function ToolGroup({
                 {tool.name}
               </span>
             )}
-            <span className="text-xs text-[rgb(var(--muted))]">
-              {tool.blurb}
-            </span>
+            <InfoTip text={tool.blurb} label={tool.name} align="left" />
           </li>
         ))}
       </ul>
@@ -191,7 +193,8 @@ export default function ToolDirectory({
 
   const forwardGroup = (
     <ToolGroup
-      title="Image-First (image → caption)"
+      title="Image-First"
+      hint="Image → caption."
       tools={FORWARD_TOOLS}
       flavorId={flavorId}
       muted={Boolean(selected) && isTextFirst}
@@ -199,7 +202,8 @@ export default function ToolDirectory({
   )
   const reverseGroup = (
     <ToolGroup
-      title="Text-First (context → image)"
+      title="Text-First"
+      hint="Context → image."
       tools={REVERSE_TOOLS}
       flavorId={flavorId}
       muted={Boolean(selected) && !isTextFirst}
@@ -209,7 +213,10 @@ export default function ToolDirectory({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-base font-semibold">Pick a tool</h2>
+        <h2 className="flex items-center text-base font-semibold">
+          Pick a tool
+          {selected ? null : <InfoTip text="Select a flavor on the left to make these links live." align="left" />}
+        </h2>
         {selected ? (
           <p className="mt-0.5 flex min-w-0 items-baseline gap-1 text-xs text-[rgb(var(--muted))]">
             <span className="min-w-0 truncate" title={selected.slug}>
@@ -225,30 +232,28 @@ export default function ToolDirectory({
               open flavor page →
             </Link>
           </p>
-        ) : (
-          <p className="mt-0.5 truncate text-xs text-[rgb(var(--muted))]">
-            Select a flavor on the left to make these links live.
-          </p>
-        )}
+        ) : null}
       </div>
 
       <div className="space-y-8 pb-2">
         {forwardGroup}
         {reverseGroup}
         <ToolGroup
-          title="Moment-First (moment → points of view → jokes)"
+          title="Moment-First"
+          hint="Moment → points of view → jokes."
           tools={MOMENT_TOOLS}
           flavorId={flavorId}
           muted={false}
         />
 
         <div>
-          <h3 className="mb-2 text-xs font-semibold text-[rgb(var(--muted))]">
-            Campus Context (Sidechat posts → events) — needs no flavor
+          <h3 className="mb-2 flex items-center text-[13px] font-semibold text-[rgb(var(--muted))]">
+            Campus Context
+            <InfoTip text="Sidechat posts → events. Needs no flavor." align="left" />
           </h3>
           <ul className="space-y-1.5">
             {CONTEXT_TOOLS.map((tool) => (
-              <li key={tool.href} className="flex flex-col">
+              <li key={tool.href} className="flex items-center">
                 <Link
                   href={tool.href}
                   target="_blank"
@@ -257,19 +262,20 @@ export default function ToolDirectory({
                 >
                   {tool.name}
                 </Link>
-                <span className="text-xs text-[rgb(var(--muted))]">{tool.blurb}</span>
+                <InfoTip text={tool.blurb} label={tool.name} align="left" />
               </li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h3 className="mb-2 text-xs font-semibold text-[rgb(var(--muted))]">
-            Other tools — need no flavor
+          <h3 className="mb-2 flex items-center text-[13px] font-semibold text-[rgb(var(--muted))]">
+            Other tools
+            <InfoTip text="These need no flavor." align="left" />
           </h3>
           <ul className="space-y-1.5">
             {GLOBAL_VIEWS.filter((v) => !CONTEXT_TOOLS.some((c) => c.href === v.href)).map((tool) => (
-              <li key={tool.href} className="flex flex-col">
+              <li key={tool.href} className="flex items-center">
                 <Link
                   href={tool.href}
                   target="_blank"
@@ -278,14 +284,14 @@ export default function ToolDirectory({
                 >
                   {tool.name}
                 </Link>
-                <span className="text-xs text-[rgb(var(--muted))]">{tool.blurb}</span>
+                <InfoTip text={tool.blurb} label={tool.name} align="left" />
               </li>
             ))}
           </ul>
         </div>
 
         <div className="opacity-60">
-          <h3 className="mb-1.5 text-xs font-semibold text-[rgb(var(--muted))]">
+          <h3 className="mb-1.5 text-[13px] font-semibold text-[rgb(var(--muted))]">
             Probably deprecated
           </h3>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

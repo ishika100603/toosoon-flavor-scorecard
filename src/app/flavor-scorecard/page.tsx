@@ -72,18 +72,10 @@ export default async function FlavorScorecardPage({
             <InfoTip
               label="How to read the scorecard"
               align="left"
-              text="👍 rate is the share of votes that were thumbs up. The black tick on each bar is the average of all flavors, so a bar past the tick is above average. Trust says how many votes the rate rests on, and Audience says whether regular voters agree about the flavor. Flavors with no votes yet sit at the bottom."
+              text={`Which humor flavors voters like most. Click a flavor to see its best and worst captions.${summary ? ` ${fmtNumber(summary.all_votes)} votes, cast ${fmtDay(summary.first_vote)} – ${fmtDay(summary.last_vote)}, mostly last spring.` : ''} 👍 rate is the share of votes that were thumbs up. The black tick on each bar is the average of all flavors, so a bar past the tick is above average. Trust says how many votes the rate rests on, and Audience says whether regular voters agree about the flavor. Flavors with no votes yet sit at the bottom.`}
             />
           </h1>
         </div>
-        <p className="mt-1 text-sm text-[rgb(var(--muted))]">
-          Which humor flavors voters like most. Click a flavor to see its best and worst captions.
-        </p>
-        {summary ? (
-          <p className="mt-1 text-xs text-[rgb(var(--muted))]">
-            {fmtNumber(summary.all_votes)} votes, cast {fmtDay(summary.first_vote)} – {fmtDay(summary.last_vote)}, mostly last spring.
-          </p>
-        ) : null}
 
         {error ? (
           <p className="mt-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">

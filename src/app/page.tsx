@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import InfoTip from '@/components/scorecard/info-tip'
 import { redirect } from 'next/navigation'
 
 import FlavorWorkbench from '@/components/flavor-workbench'
@@ -59,24 +59,10 @@ export default async function HomePage() {
       <AppHeader titleHref={null} showLogout />
 
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold">Humor flavors</h1>
-            <p className="mt-1 text-sm text-[rgb(var(--muted))]">
-              A flavor is a recipe of prompts that writes captions. Pick one, then open a tool for it.
-            </p>
-          </div>
-          <Link
-            href="/flavor-scorecard"
-            className="group flex items-center gap-3 rounded-xl border border-[rgb(var(--primary)/0.5)] bg-[rgb(var(--primary)/0.12)] px-4 py-2.5 transition hover:border-[rgb(var(--primary))]"
-          >
-            <span className="text-xl" aria-hidden>👍</span>
-            <span className="flex flex-col">
-              <span className="text-sm font-semibold text-[rgb(var(--accent-strong))]">Flavor Scorecard →</span>
-              <span className="text-xs text-[rgb(var(--muted))]">Which flavors real voters liked most</span>
-            </span>
-          </Link>
-        </div>
+        <h1 className="flex items-center text-2xl font-semibold">
+          Humor flavors
+          <InfoTip align="left" text="A flavor is a recipe of prompts that writes captions. Pick one, then open a tool for it. To see how voters rated each flavor, open Flavor Scorecard in the top menu." />
+        </h1>
         <div className="mt-6">
           <FlavorWorkbench flavors={flavorsWithFavorites} />
         </div>

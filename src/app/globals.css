@@ -175,7 +175,7 @@
   }
 
   body {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
     background-color: rgb(var(--canvas));
     color: rgb(var(--ink));
     line-height: 1.5;
@@ -275,5 +275,5 @@
 }
 
 
-/* Arial for every control too */
+/* Same font for every control too */
 button, input, select, textarea { font-family: inherit; }

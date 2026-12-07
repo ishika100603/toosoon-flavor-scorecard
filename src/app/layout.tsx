@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
 
 import './globals.css'
 import { TimeZoneProvider } from '@/components/timezone-context'
+
+// Inter for all text: clearer than Arial at the small sizes the tables use
+const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' })
 
 const perfGuardScript =
   process.env.NODE_ENV === 'development'
@@ -73,7 +77,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning data-env={colorEnv}>
+    <html lang="en" suppressHydrationWarning data-env={colorEnv} className={inter.variable}>
       <head>
         {perfGuardScript ? (
           <script dangerouslySetInnerHTML={{ __html: perfGuardScript }} />
