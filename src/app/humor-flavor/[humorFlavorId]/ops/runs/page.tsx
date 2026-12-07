@@ -194,7 +194,7 @@ export default async function OpsRunsPage({
                           title="The images this run produced, with their captions"
                           className="text-[12px] font-semibold text-[rgb(var(--accent-strong))] hover:underline"
                         >
-                          🖼 Images &amp; captions
+                          🖼️ Images &amp; captions
                         </Link>
                       </td>
                     </tr>

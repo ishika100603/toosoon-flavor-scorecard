@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
+import { FileText, Image as ImageIcon } from 'lucide-react'
 
 import { saveFlavorFavorite } from '@/app/humor-flavor/[humorFlavorId]/actions'
 import { matchesSearch } from '@/utils/flavor-search'
@@ -31,8 +32,8 @@ type KindFilter = 'all' | 'image-first' | 'text-first'
 
 const KIND_OPTIONS: { key: KindFilter; label: string }[] = [
   { key: 'all', label: 'All kinds' },
-  { key: 'image-first', label: '🖼 image-first' },
-  { key: 'text-first', label: '📝 text-first' },
+  { key: 'image-first', label: 'Image-first' },
+  { key: 'text-first', label: 'Text-first' },
 ]
 
 const isKindFilter = (v: unknown): v is KindFilter =>
@@ -278,15 +279,18 @@ export default function HumorFlavorPicker({
                       <div className="flex flex-wrap items-center gap-x-2 text-[11px]">
                         {flavor.direction ? (
                           <span
-                            className={
+                            className={`inline-flex items-center gap-1 font-medium ${
                               flavor.direction === 'text-first'
-                                ? 'font-medium text-sky-700 dark:text-sky-300'
-                                : 'font-medium text-emerald-700 dark:text-emerald-300'
-                            }
+                                ? 'text-sky-700 dark:text-sky-300'
+                                : 'text-emerald-700 dark:text-emerald-300'
+                            }`}
                           >
-                            {flavor.direction === 'text-first'
-                              ? '📝 text-first'
-                              : '🖼 image-first'}
+                            {flavor.direction === 'text-first' ? (
+                              <FileText className="h-3 w-3" aria-hidden />
+                            ) : (
+                              <ImageIcon className="h-3 w-3" aria-hidden />
+                            )}
+                            {flavor.direction === 'text-first' ? 'Text-first' : 'Image-first'}
                           </span>
                         ) : null}
                         {flavor.created_datetime_utc ? (

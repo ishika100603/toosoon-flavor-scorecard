@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Search, Settings } from 'lucide-react'
+import { Bell, Search, Settings } from 'lucide-react'
+
+import AppSwitcher from '@/components/app-switcher'
 
 import ThemeToggle from '@/components/theme-toggle'
 import TimezoneSelect from '@/components/timezone-select'
@@ -30,6 +32,10 @@ const PAGES = [
   { label: 'Sidechat event clusters', href: '/sidechat-events', hint: 'Recent posts grouped by event' },
   { label: 'Sidechat topics', href: '/sidechat-topics', hint: 'Posts vs. the Student Brain topics' },
   { label: 'Find Meme for Columbia Context', href: '/find-meme', hint: 'Best-fit meme templates for a moment' },
+  { label: 'Caption Generator', href: '/caption', hint: 'Captions' },
+  { label: 'Image Gallery', href: '/image', hint: 'Images' },
+  { label: 'Humor Flavors List', href: '/humor-flavor', hint: 'Every flavor in a list' },
+  { label: 'Humor Flavor Steps', href: '/humor-flavor-step', hint: 'Every flavor step' },
 ]
 
 type FlavorHit = { id: number; slug: string; description: string | null }
@@ -46,6 +52,8 @@ export default function AppHeader({ showLogout = true, titleHref }: AppHeaderPro
   const [flavors, setFlavors] = useState<FlavorHit[] | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const settingsRef = useRef<HTMLDivElement>(null)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const notificationsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -56,6 +64,7 @@ export default function AppHeader({ showLogout = true, titleHref }: AppHeaderPro
     }
     const onDown = (e: MouseEvent) => {
       if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) setSettingsOpen(false)
+      if (notificationsRef.current && !notificationsRef.current.contains(e.target as Node)) setNotificationsOpen(false)
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('mousedown', onDown)
@@ -171,6 +180,31 @@ export default function AppHeader({ showLogout = true, titleHref }: AppHeaderPro
           ) : null}
 
           <div className={`flex items-center gap-2 ${showLogout ? '' : 'ml-auto'}`}>
+            <div className="relative" ref={notificationsRef}>
+              <button
+                type="button"
+                onClick={() => setNotificationsOpen((v) => !v)}
+                aria-label="Notifications"
+                className={`relative ${iconButton}`}
+              >
+                <Bell className="h-4 w-4" />
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-indigo-500 animate-pulse" />
+              </button>
+              {notificationsOpen ? (
+                <div className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-xl border border-[rgb(var(--ink)/0.1)] bg-[rgb(var(--panel))] p-4 shadow-2xl">
+                  <div className="mb-2 flex items-center justify-between border-b border-[rgb(var(--ink)/0.08)] pb-2">
+                    <span className="text-xs font-semibold text-[rgb(var(--foreground))]">Notifications</span>
+                    <span className="cursor-pointer text-[10px] font-medium text-indigo-500 hover:underline">Mark all read</span>
+                  </div>
+                  <div className="text-[11px] leading-tight text-[rgb(var(--muted))]">
+                    <p className="font-semibold text-[rgb(var(--foreground))]">Meme scan complete</p>
+                    <p className="mt-0.5">Found 8 matching captions for target query</p>
+                    <span className="text-[9px] text-[rgb(var(--muted))]">5 mins ago</span>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+            <AppSwitcher />
             <div className="relative" ref={settingsRef}>
               <button
                 type="button"

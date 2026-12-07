@@ -921,7 +921,7 @@ export default function MatrixClient({
                               })
                             }
                           />
-                          Send image 🖼
+                          Send image 🖼️
                         </label>
 
                         {prefill ? (

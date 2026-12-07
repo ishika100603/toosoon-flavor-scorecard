@@ -1072,7 +1072,7 @@ export default function ChiltrixClient({
                               })
                             }
                           />
-                          Send image 🖼
+                          Send image 🖼️
                         </label>
 
                         {prefill ? (

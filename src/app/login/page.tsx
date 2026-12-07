@@ -101,6 +101,13 @@ export default async function LoginPage({
               </form>
             ) : null}
 
+            <p className="mt-6 text-center text-xs text-[rgb(var(--muted))]">
+              Not on the team? Try{' '}
+              <a href="/find-meme" className="font-medium text-[rgb(var(--accent-strong))] hover:underline">
+                Find Meme for Columbia Context
+              </a>
+              .
+            </p>
           </div>
         </div>
       </div>

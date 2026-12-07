@@ -1,3 +1,4 @@
+import { FileText, Image as ImageIcon } from 'lucide-react'
 import { flavorPageMetadata } from '@/utils/page-metadata'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
@@ -326,13 +327,13 @@ export default async function HumorFlavorPage({
               {title}
             </h1>
             <p
-              className={`text-sm font-medium ${
+              className={`inline-flex items-center gap-1.5 text-sm font-medium ${
                 isTextFirst
                   ? 'text-sky-700 dark:text-sky-300'
                   : 'text-emerald-700 dark:text-emerald-300'
               }`}
             >
-              {isTextFirst ? '📝' : '🖼'} {directionLabel}
+              {isTextFirst ? <FileText className="h-4 w-4" aria-hidden /> : <ImageIcon className="h-4 w-4" aria-hidden />} {directionLabel}
             </p>
           </div>
           <div className="flex w-full flex-col gap-4">

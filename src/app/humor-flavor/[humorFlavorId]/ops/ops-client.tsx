@@ -5362,7 +5362,7 @@ export default function OpsClient({
                     title="See every image with the captions this batch produced"
                     className="rounded-md border border-[rgb(var(--gloss)/0.6)] px-2 py-1 text-[11px] font-semibold text-[rgb(var(--accent-strong))] transition hover:brightness-110 dark:border-[rgb(var(--gloss)/0.15)]"
                   >
-                    🖼 View images + captions
+                    🖼️ View images + captions
                   </a>
                   {batchRunId ? (
                     <a
@@ -5840,7 +5840,7 @@ export default function OpsClient({
                   className="rounded-md border border-[rgb(var(--primary)/0.5)] px-2.5 py-1 text-xs font-semibold text-[rgb(var(--primary))] transition hover:bg-[rgb(var(--primary)/0.08)]"
                   title="Numbered captions above the image, ready to share"
                 >
-                  🖼 View formatted captions
+                  🖼️ View formatted captions
                 </button>
               ) : null}
             </div>
