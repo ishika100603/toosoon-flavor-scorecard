@@ -145,15 +145,24 @@ function ToolGroup({
   tools,
   flavorId,
   muted,
+  warning,
 }: {
   title: string
   hint?: string
   tools: ToolEntry[]
   flavorId: number | null
   muted: boolean
+  warning?: string
 }) {
   return (
-    <div className={muted ? 'opacity-50' : undefined}>
+    <div>
+      {muted && warning ? (
+        <p role="note" className="mb-2 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
+          <span aria-hidden>⚠️</span>
+          <span>{warning}</span>
+        </p>
+      ) : null}
+      <div className={muted ? 'opacity-50' : undefined}>
       <h3 className="mb-2 flex items-center text-[13px] font-semibold text-[rgb(var(--muted))]">
         <InfoTip before text={`${hint ?? ''}${muted ? " Not this flavor's kind." : ''}`.trim() || title} align="left" />
         {title}
@@ -179,6 +188,7 @@ function ToolGroup({
           </li>
         ))}
       </ul>
+      </div>
     </div>
   )
 }
@@ -198,6 +208,7 @@ export default function ToolDirectory({
       tools={FORWARD_TOOLS}
       flavorId={flavorId}
       muted={Boolean(selected) && isTextFirst}
+      warning="This flavor is text-first. The image-first tools below are built for image-first flavors and may not work with it."
     />
   )
   const reverseGroup = (
@@ -207,6 +218,7 @@ export default function ToolDirectory({
       tools={REVERSE_TOOLS}
       flavorId={flavorId}
       muted={Boolean(selected) && !isTextFirst}
+      warning="This flavor is image-first. The text-first tools below are built for text-first flavors and may not work with it."
     />
   )
 
